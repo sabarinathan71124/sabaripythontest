@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python Technical Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+  :root{
+    --paper:#EDE8DC;
+    --paper-dark:#E2DBC9;
+    --ink:#1F2A44;
+    --ink-soft:#3A4560;
+    --red:#B23A2E;
+    --green:#2F6F4E;
+    --graphite:#4B4B4B;
+    --highlight:#F5D879;
+    --line:#c9c0a8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(transparent, transparent 27px, var(--line) 28px),
+      var(--paper);
+    font-family:'JetBrains Mono', monospace;
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .sheet{max-width:880px;margin:0 auto;padding:28px 24px 60px;}
+  header{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    border-bottom:3px solid var(--ink);
+    padding-bottom:14px;margin-bottom:18px;
+    flex-wrap:wrap;gap:12px;
+  }
+  .title-block h1{
+    font-family:'Special Elite', monospace;
+    font-size:26px;letter-spacing:0.5px;margin:0 0 4px;color:var(--ink);
+  }
+  .title-block p{margin:0;font-size:12px;color:var(--graphite);letter-spacing:1px;text-transform:uppercase;}
+  .clock{
+    font-family:'Special Elite', monospace;
+    font-size:28px;
+    background:var(--ink);color:var(--highlight);
+    padding:8px 16px;border-radius:3px;
+    box-shadow:2px 2px 0 rgba(0,0,0,0.25);
+    min-width:120px;text-align:center;
+  }
+  .clock.low{background:var(--red);color:#fff;}
+  .status-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;}
+  .tab{
+    font-family:'JetBrains Mono';font-size:13px;font-weight:700;
+    padding:7px 12px;border:2px solid var(--ink);border-radius:2px;
+    background:transparent;cursor:pointer;color:var(--ink);
+  }
+  .tab.active{background:var(--ink);color:var(--paper);}
+  .tab.correct{border-color:var(--green);color:var(--green);}
+  .tab.correct.active{background:var(--green);color:#fff;}
+  .tab.wrong{border-color:var(--red);color:var(--red);}
+  .tab.wrong.active{background:var(--red);color:#fff;}
+  .score-tag{
+    font-family:'Special Elite';font-size:15px;color:var(--ink);
+    border:2px dashed var(--graphite);padding:6px 12px;border-radius:2px;
+  }
+  .card{
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+    border-left:5px solid var(--ink);
+    padding:20px 22px;margin-bottom:16px;
+    box-shadow:3px 3px 0 rgba(0,0,0,0.06);
+  }
+  .card h2{font-family:'Special Elite';font-size:19px;margin:0 0 10px;color:var(--ink);}
+  .card .desc{white-space:pre-wrap;font-size:13.5px;line-height:1.6;color:var(--ink-soft);margin-bottom:14px;}
+  .desc b{color:var(--ink);}
+  textarea{
+    width:100%;min-height:220px;
+    background:#fbf9f2;color:#12182b;
+    border:1px solid var(--line);border-radius:3px;
+    font-family:'JetBrains Mono';font-size:13.5px;line-height:1.5;
+    padding:12px;resize:vertical;
+  }
+  .btn-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center;}
+  button.act{
+    font-family:'JetBrains Mono';font-weight:700;font-size:13px;
+    padding:9px 16px;border-radius:3px;border:2px solid var(--ink);
+    background:var(--paper);color:var(--ink);cursor:pointer;
+  }
+  button.act.primary{background:var(--ink);color:var(--paper);}
+  button.act:disabled{opacity:0.45;cursor:not-allowed;}
+  .out-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--graphite);margin-top:14px;}
+  pre.output{
+    background:#12182b;color:#d8e2ff;border-radius:3px;
+    padding:10px 12px;font-size:13px;min-height:20px;
+    white-space:pre-wrap;word-break:break-word;margin-top:6px;
+  }
+  .verdict{
+    display:inline-block;margin-top:12px;font-family:'Special Elite';font-size:20px;
+    padding:6px 18px;border:4px solid;border-radius:6px;transform:rotate(-4deg);
+    letter-spacing:2px;
+  }
+  .verdict.pass{color:var(--green);border-color:var(--green);}
+  .verdict.fail{color:var(--red);border-color:var(--red);}
+  .final{
+    text-align:center;padding:30px 10px;border-top:3px solid var(--ink);margin-top:20px;
+  }
+  .final h2{font-family:'Special Elite';font-size:24px;}
+  .loading-banner{
+    text-align:center;padding:14px;font-size:13px;color:var(--graphite);
+  }
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="title-block">
+      <h1>Python Technical Assessment</h1>
+      <p>5 Questions &middot; 45 Minutes &middot; Auto-graded on exact output</p>
+    </div>
+    <div class="clock" id="clock">45:00</div>
+  </header>
+
+  <div class="loading-banner" id="loadingBanner">Starting Python engine, please wait...</div>
+
+  <div class="status-row hidden" id="statusRow">
+    <div class="tabs" id="tabs"></div>
+    <div class="score-tag" id="scoreTag">Score: 0 / 100</div>
+  </div>
+
+  <div id="questionArea"></div>
+
+  <div class="final hidden" id="finalArea">
+    <h2 id="finalHeading">Test Complete</h2>
+    <div id="finalScore" style="font-size:16px;"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    title: "Expand String",
+    desc: "Given the encoded string <b>a4b2c5d1</b> (a letter followed by a repeat count), write a program that expands and prints the decoded string.\n\nRequired output:\naaaabbcccccd",
+    expected: "aaaabbcccccd",
+    starter: "input_str = \"a4b2c5d1\"\n\n# write your code here\n"
+  },
+  {
+    title: "Find First Unique Character",
+    desc: "Given s = \"swiss\", find the first character that appears exactly once and print it in this exact format:\n\nRequired output:\nFirst unique character: w",
+    expected: "First unique character: w",
+    starter: "s = \"swiss\"\n\n# write your code here\n"
+  },
+  {
+    title: "Remove Duplicate Elements",
+    desc: "Given arr = [1, 2, 2, 3, 4, 4, 5], remove duplicates (preserving order) and print the resulting array and its size, in this exact format:\n\nRequired output:\nArray after removing duplicates: [1, 2, 3, 4, 5]\nSize = 5",
+    expected: "Array after removing duplicates: [1, 2, 3, 4, 5]\nSize = 5",
+    starter: "arr = [1, 2, 2, 3, 4, 4, 5]\n\n# write your code here\n"
+  },
+  {
+    title: "Find All Possible Substrings",
+    desc: "Given s = \"abc\", print every possible contiguous substring, one per line, in order of increasing starting index then increasing length.\n\nRequired output:\na\nab\nabc\nb\nbc\nc",
+    expected: "a\nab\nabc\nb\nbc\nc",
+    starter: "s = \"abc\"\n\n# write your code here\n"
+  },
+  {
+    title: "Factorial Using Recursion",
+    desc: "Write a recursive function to compute the factorial of num = 5 and print the result in this exact format:\n\nRequired output:\nFactorial of 5 = 120",
+    expected: "Factorial of 5 = 120",
+    starter: "num = 5\n\n# write your recursive function here\n"
+  }
+];
+
+let pyodideReady = null;
+let current = 0;
+let results = QUESTIONS.map(() => ({status: 'pending', output: ''})); // pending | correct | wrong
+let timeLeft = 45 * 60;
+let timerHandle = null;
+let locked = false;
+
+async function initPyodide(){
+  pyodideReady = await loadPyodide();
+  document.getElementById('loadingBanner').classList.add('hidden');
+  document.getElementById('statusRow').classList.remove('hidden');
+  renderTabs();
+  renderQuestion(0);
+  startTimer();
+}
+
+function startTimer(){
+  updateClock();
+  timerHandle = setInterval(() => {
+    timeLeft--;
+    updateClock();
+    if(timeLeft <= 0){
+      clearInterval(timerHandle);
+      finishTest(true);
+    }
+  }, 1000);
+}
+
+function updateClock(){
+  const m = Math.floor(timeLeft/60).toString().padStart(2,'0');
+  const s = (timeLeft%60).toString().padStart(2,'0');
+  const el = document.getElementById('clock');
+  el.textContent = m+":"+s;
+  el.classList.toggle('low', timeLeft <= 300);
+}
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (i===current ? ' active':'') +
+      (results[i].status === 'correct' ? ' correct' : results[i].status==='wrong' ? ' wrong' : '');
+    b.textContent = 'Q'+(i+1) + (results[i].status==='correct' ? ' \u2713' : results[i].status==='wrong' ? ' \u2717' : '');
+    b.onclick = () => { current = i; renderTabs(); renderQuestion(i); };
+    b.disabled = locked;
+    tabs.appendChild(b);
+  });
+  updateScoreTag();
+}
+
+function updateScoreTag(){
+  const correctCount = results.filter(r => r.status === 'correct').length;
+  document.getElementById('scoreTag').textContent = 'Score: ' + (correctCount*20) + ' / 100';
+}
+
+function renderQuestion(i){
+  const q = QUESTIONS[i];
+  const area = document.getElementById('questionArea');
+  const savedCode = results[i].code || q.starter;
+  area.innerHTML = `
+    <div class="card">
+      <h2>Question ${i+1} &mdash; ${q.title}</h2>
+      <div class="desc">${q.desc}</div>
+      <textarea id="editor" spellcheck="false">${escapeHtml(savedCode)}</textarea>
+      <div class="btn-row">
+        <button class="act" id="runBtn" ${locked?'disabled':''}>Run Code</button>
+        <button class="act primary" id="submitBtn" ${locked?'disabled':''}>Submit Answer</button>
+      </div>
+      <div class="out-label">Output</div>
+      <pre class="output" id="outputBox">${results[i].output ? escapeHtml(results[i].output) : '(not run yet)'}</pre>
+      <div id="verdictBox">${verdictHtml(i)}</div>
+    </div>
+  `;
+  document.getElementById('runBtn').onclick = () => runCurrent(false);
+  document.getElementById('submitBtn').onclick = () => runCurrent(true);
+}
+
+function verdictHtml(i){
+  if(results[i].status === 'correct') return '<div class="verdict pass">PASS</div>';
+  if(results[i].status === 'wrong') return '<div class="verdict fail">FAIL</div>';
+  return '';
+}
+
+function escapeHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function runCurrent(isSubmit){
+  const i = current;
+  const code = document.getElementById('editor').value;
+  results[i].code = code;
+  document.getElementById('outputBox').textContent = 'Running...';
+  let out = '';
+  try {
+    pyodideReady.runPython("import sys, io\nsys.stdout = io.StringIO()");
+    await pyodideReady.runPythonAsync(code);
+    out = pyodideReady.runPython("sys.stdout.getvalue()");
+  } catch(e) {
+    out = 'Error: ' + e.message;
+  } finally {
+    try { pyodideReady.runPython("sys.stdout = sys.__stdout__"); } catch(e2) {}
+  }
+  results[i].output = out;
+  document.getElementById('outputBox').textContent = out || '(no output)';
+
+  if(isSubmit){
+    const normalize = s => s.replace(/\r\n/g,'\n').trim();
+    const isCorrect = normalize(out) === normalize(QUESTIONS[i].expected);
+    results[i].status = isCorrect ? 'correct' : 'wrong';
+    document.getElementById('verdictBox').innerHTML = verdictHtml(i);
+    renderTabs();
+    if(results.every(r => r.status !== 'pending')){
+      finishTest(false);
+    }
+  }
+}
+
+function finishTest(timeUp){
+  locked = true;
+  clearInterval(timerHandle);
+  renderTabs();
+  const correctCount = results.filter(r => r.status === 'correct').length;
+  document.getElementById('finalArea').classList.remove('hidden');
+  document.getElementById('finalHeading').textContent = timeUp ? "Time's Up" : "Test Complete";
+  document.getElementById('finalScore').textContent = 'Final Score: ' + (correctCount*20) + ' / 100  (' + correctCount + ' of 5 correct)';
+  const btns = document.querySelectorAll('#runBtn, #submitBtn');
+  btns.forEach(b => b.disabled = true);
+}
+
+initPyodide();
+</script>
+</body>
+</html>
